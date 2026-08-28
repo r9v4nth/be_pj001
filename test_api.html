@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SimpleChat API Test</title>
+<style>
+body{font-family:Arial;max-width:720px;margin:40px auto;padding:0 16px}
+input,button{padding:10px;margin:4px 0} input{width:100%;box-sizing:border-box}
+button{cursor:pointer} pre{background:#111;color:#0f0;padding:16px;overflow:auto}
+</style>
+</head>
+<body>
+<h1>SimpleChat API Test</h1>
+<p>Set <code>API_URL</code> in this file to your deployed backend URL.</p>
+<input id="username" value="revanth" placeholder="Username">
+<input id="password" value="123456" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button onclick="profile()">Get Profile</button>
+<input id="message" value="Hello from frontend!" placeholder="Message">
+<button onclick="echo()">Send Echo</button>
+<pre id="output">Ready...</pre>
+<script>
+const API_URL="http://127.0.0.1:8000";
+let token="";
+function show(x){document.getElementById("output").textContent=typeof x==="string"?x:JSON.stringify(x,null,2)}
+async function login(){try{const r=await fetch(API_URL+"/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:username.value,password:password.value})});const d=await r.json();if(r.ok)token=d.token;show(d)}catch(e){show("Request failed: "+e.message)}}
+async function profile(){try{const r=await fetch(API_URL+"/profile",{headers:{"Authorization":"Bearer "+token}});show(await r.json())}catch(e){show("Request failed: "+e.message)}}
+async function echo(){try{const r=await fetch(API_URL+"/echo",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({message:message.value})});show(await r.json())}catch(e){show("Request failed: "+e.message)}}
+</script>
+</body>
+</html>
